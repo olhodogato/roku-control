@@ -1,214 +1,436 @@
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Controle Roku</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Controle Remoto Roku</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Estilos personalizados para textura tátil e animações suaves */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #09090b;
+      background-image: radial-gradient(circle at 50% 0%, #1e1035 0%, #09090b 65%);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-<style>
+    /* Corpo físico simulado do controle */
+    .remote-chassis {
+      background: linear-gradient(145deg, #1c1c21, #121215);
+      box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(255, 255, 255, 0.06),
+        inset 0 1px 1px rgba(255, 255, 255, 0.08);
+    }
 
-body{
-background:#000;
-font-family:Arial;
-text-align:center;
-color:white;
-margin:0;
-padding:10px;
-}
+    /* Estilo base dos botões táteis */
+    .tactile-btn {
+      background: linear-gradient(145deg, #27272d, #1e1e23);
+      box-shadow: 
+        0 4px 10px rgba(0, 0, 0, 0.4),
+        inset 0 1px 1px rgba(255, 255, 255, 0.08);
+      transition: transform 0.08s cubic-bezier(0.4, 0, 0.2, 1), 
+                  box-shadow 0.08s ease, 
+                  background 0.15s ease;
+    }
 
-h1{
-color:#7b2be2;
-}
+    .tactile-btn:active, .tactile-btn.pressed {
+      transform: scale(0.93);
+      background: linear-gradient(145deg, #1a1a1f, #222228);
+      box-shadow: 
+        0 1px 3px rgba(0, 0, 0, 0.6),
+        inset 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
 
-input{
-width:90%;
-max-width:320px;
-padding:12px;
-border-radius:10px;
-border:none;
-font-size:16px;
-margin-bottom:20px;
-}
+    /* Botão central OK com destaque roxo Roku */
+    .ok-btn {
+      background: linear-gradient(145deg, #7b2be2, #5b1cb0);
+      box-shadow: 
+        0 6px 16px rgba(123, 43, 226, 0.4),
+        inset 0 1px 2px rgba(255, 255, 255, 0.25);
+    }
 
-/* CONTROLE */
-.controle{
-position:relative;
-width:300px;
-margin:auto;
-}
+    .ok-btn:active, .ok-btn.pressed {
+      transform: scale(0.92);
+      background: linear-gradient(145deg, #621ec0, #4d1599);
+      box-shadow: 
+        0 2px 6px rgba(123, 43, 226, 0.3),
+        inset 0 2px 5px rgba(0, 0, 0, 0.4);
+    }
 
-.controle img{
-width:100%;
-display:block;
-}
+    /* Anel do D-Pad */
+    .dpad-ring {
+      background: radial-gradient(circle at center, #141418 0%, #1d1d22 100%);
+      box-shadow: 
+        inset 0 4px 12px rgba(0, 0, 0, 0.65),
+        0 1px 1px rgba(255, 255, 255, 0.05);
+    }
 
-/* BOTÕES INVISÍVEIS */
-.btn{
-position:absolute;
-opacity:0.4; /* mude para 0 quando estiver perfeito */
-background:red;
-cursor:pointer;
-}
+    /* Animação do LED de sinal infravermelho/Wi-Fi */
+    @keyframes pulse-led {
+      0% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 10px #a855f7; }
+      100% { opacity: 0.3; transform: scale(1); box-shadow: 0 0 0px #a855f7; }
+    }
 
-/* POWER */
-.power{
-top:3.5%;
-left:50%;
-transform:translateX(-50%);
-width:19%;
-height:8%;
-border-radius:50%;
-}
-
-/* BACK e HOME */
-.back{
-top:14%;
-left:5%;
-width:35%;
-height:9%;
-}
-
-.home{
-top:14%;
-right:5%;
-width:35%;
-height:9%;
-}
-
-/* D-PAD */
-.up{
-top:27%;
-left:37.5%;
-width:25%;
-height:9%;
-}
-
-.down{
-top:49%;
-left:37.5%;
-width:25%;
-height:9%;
-}
-
-.left{
-top:34%;
-left:12%;
-width:26%;
-height:16%;
-}
-
-.right{
-top:34%;
-right:12%;
-width:26%;
-height:16%;
-}
-
-.ok{
-top:36%;
-left:50%;
-transform:translateX(-50%);
-width:28%;
-height:14%;
-border-radius:50%;
-}
-
-/* PLAYBACK (Rev / Play / Fwd) - linha central baixa */
-.rev{
-top:60%;
-left:6%;
-width:28%;
-height:8.5%;
-}
-
-.play{
-top:60%;
-left:36%;
-width:28%;
-height:8.5%;
-}
-
-.fwd{
-top:60%;
-right:6%;
-width:28%;
-height:8.5%;
-}
-
-/* VOLUME - coluna esquerda inferior, espaçada */
-.volup{
-top:70%;
-left:6%;
-width:28%;
-height:8%;
-}
-
-.voldown{
-top:78.5%;
-left:6%;
-width:28%;
-height:8%;
-}
-
-.mute{
-top:87%;
-left:6%;
-width:28%;
-height:8%;
-}
-
-</style>
+    .led-active {
+      animation: pulse-led 0.25s ease-out;
+    }
+  </style>
 </head>
+<body class="min-h-screen flex flex-col items-center justify-between py-6 px-4 text-zinc-100">
 
-<body>
+  <!-- Cabeçalho e Configuração de IP -->
+  <header class="w-full max-w-xs flex flex-col items-center gap-3">
+    <div class="flex items-center gap-2">
+      <span class="text-xl font-bold tracking-wider uppercase text-white">Roku</span>
+      <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-600/20 text-purple-400 border border-purple-500/30">Remote</span>
+    </div>
 
-<h1>Controle Roku</h1>
+    <!-- Campo de Input do IP -->
+    <div class="w-full relative">
+      <div class="absolute inset-y-0 left-3 flex items-center pointer-events-none text-zinc-400">
+        <!-- Ícone Wi-Fi SVG -->
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+          <line x1="12" y1="20" x2="12.01" y2="20"></line>
+        </svg>
+      </div>
+      <input 
+        id="ipInput" 
+        type="text" 
+        inputmode="decimal"
+        placeholder="IP da TV (ex: 192.168.1.15)" 
+        aria-label="Endereço IP da Roku"
+        class="w-full bg-zinc-900/90 text-zinc-100 placeholder-zinc-500 text-sm rounded-2xl pl-9 pr-4 py-3 border border-zinc-800 focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all text-center font-medium"
+      >
+    </div>
 
-<input id="ip" placeholder="Digite o IP do Roku">
+    <!-- Barra de Status Discreta -->
+    <div id="statusMessage" class="h-5 flex items-center justify-center text-xs font-medium text-zinc-400 transition-opacity duration-200">
+      Pronto para conectar
+    </div>
+  </header>
 
-<div class="controle">
+  <!-- Corpo Principal do Controle Remoto (Puro CSS) -->
+  <main class="remote-chassis w-full max-w-[290px] rounded-[3rem] p-6 my-4 flex flex-col items-center justify-between gap-7 relative">
+    
+    <!-- LED Indicador de Envio de Comando -->
+    <div class="w-full flex justify-center items-center pt-1">
+      <div id="signalLed" class="w-2 h-2 rounded-full bg-purple-500 opacity-30 transition-all"></div>
+    </div>
 
-<img src="controle.png">
+    <!-- Seção Superior: Botão Power e Página Inicial (Home) -->
+    <div class="w-full flex items-center justify-between gap-3">
+      <!-- Botão Desligar / Ligar (Power) -->
+      <button 
+        type="button"
+        data-cmd="Power"
+        onclick="enviarComando('Power', this)"
+        aria-label="Desligar ou Ligar"
+        title="Desligar / Ligar"
+        class="tactile-btn w-14 h-13 py-3.5 rounded-2xl flex items-center justify-center text-rose-400 hover:text-rose-300 group shrink-0"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+          <line x1="12" y1="2" x2="12" y2="12"></line>
+        </svg>
+      </button>
 
-<button class="btn power" onclick="enviar('Power')"></button>
+      <!-- Botão Página Inicial (Home) -->
+      <button 
+        type="button"
+        data-cmd="Home"
+        onclick="enviarComando('Home', this)"
+        aria-label="Página Inicial"
+        class="tactile-btn flex-1 py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2.5 text-zinc-200 hover:text-white group"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-purple-400 group-active:text-purple-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span class="text-sm font-semibold tracking-wide">Início</span>
+      </button>
+    </div>
 
-<button class="btn home" onclick="enviar('Home')"></button>
-<button class="btn back" onclick="enviar('Back')"></button>
+    <!-- Seção Central: D-Pad Circular e Botão Selecionar (OK) -->
+    <div class="dpad-ring relative w-56 h-56 rounded-full flex items-center justify-center p-2">
+      
+      <!-- Direcional CIMA -->
+      <button 
+        type="button"
+        data-cmd="Up"
+        onclick="enviarComando('Up', this)"
+        aria-label="Cima"
+        class="tactile-btn absolute top-2.5 left-1/2 -translate-x-1/2 w-14 h-14 rounded-2xl flex items-center justify-center text-zinc-200 hover:text-purple-300"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+      </button>
 
-<button class="btn up" onclick="enviar('Up')"></button>
-<button class="btn down" onclick="enviar('Down')"></button>
-<button class="btn left" onclick="enviar('Left')"></button>
-<button class="btn right" onclick="enviar('Right')"></button>
-<button class="btn ok" onclick="enviar('Select')"></button>
+      <!-- Direcional BAIXO -->
+      <button 
+        type="button"
+        data-cmd="Down"
+        onclick="enviarComando('Down', this)"
+        aria-label="Baixo"
+        class="tactile-btn absolute bottom-2.5 left-1/2 -translate-x-1/2 w-14 h-14 rounded-2xl flex items-center justify-center text-zinc-200 hover:text-purple-300"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
 
-<button class="btn rev" onclick="enviar('Rev')"></button>
-<button class="btn play" onclick="enviar('Play')"></button>
-<button class="btn fwd" onclick="enviar('Fwd')"></button>
+      <!-- Direcional ESQUERDA -->
+      <button 
+        type="button"
+        data-cmd="Left"
+        onclick="enviarComando('Left', this)"
+        aria-label="Esquerda"
+        class="tactile-btn absolute left-2.5 top-1/2 -translate-y-1/2 w-14 h-14 rounded-2xl flex items-center justify-center text-zinc-200 hover:text-purple-300"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
 
-<button class="btn volup" onclick="enviar('VolumeUp')"></button>
-<button class="btn voldown" onclick="enviar('VolumeDown')"></button>
-<button class="btn mute" onclick="enviar('VolumeMute')"></button>
+      <!-- Direcional DIREITA -->
+      <button 
+        type="button"
+        data-cmd="Right"
+        onclick="enviarComando('Right', this)"
+        aria-label="Direita"
+        class="tactile-btn absolute right-2.5 top-1/2 -translate-y-1/2 w-14 h-14 rounded-2xl flex items-center justify-center text-zinc-200 hover:text-purple-300"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
 
-</div>
+      <!-- Botão Central SELECIONAR (OK) -->
+      <button 
+        type="button"
+        data-cmd="Select"
+        onclick="enviarComando('Select', this)"
+        aria-label="Selecionar"
+        class="ok-btn w-20 h-20 rounded-full flex items-center justify-center text-white font-bold text-base tracking-wider z-10"
+      >
+        OK
+      </button>
 
-<script>
+    </div>
 
-function enviar(comando){
+    <!-- Seção Inferior: Controles de Volume -->
+    <div class="w-full flex flex-col items-center gap-2 pt-1">
+      <span class="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Volume</span>
+      
+      <div class="w-full grid grid-cols-3 gap-3">
+        <!-- Diminuir Volume -->
+        <button 
+          type="button"
+          data-cmd="VolumeDown"
+          onclick="enviarComando('VolumeDown', this)"
+          aria-label="Diminuir Volume"
+          class="tactile-btn h-14 rounded-2xl flex items-center justify-center text-zinc-200 hover:text-white"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+        </button>
 
-const ip = document.getElementById("ip").value.trim()
+        <!-- Mudo (Mute) -->
+        <button 
+          type="button"
+          data-cmd="VolumeMute"
+          onclick="enviarComando('VolumeMute', this)"
+          aria-label="Mudo"
+          class="tactile-btn h-14 rounded-2xl flex items-center justify-center text-zinc-300 hover:text-rose-400"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
 
-if(!ip){
-alert("Digite o IP do Roku")
-return
-}
+        <!-- Aumentar Volume -->
+        <button 
+          type="button"
+          data-cmd="VolumeUp"
+          onclick="enviarComando('VolumeUp', this)"
+          aria-label="Aumentar Volume"
+          class="tactile-btn h-14 rounded-2xl flex items-center justify-center text-zinc-200 hover:text-white"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
 
-fetch(`http://\( {ip}:8060/keypress/ \){comando}`,{
-method:"POST"
-})
+    <!-- Detalhe estético inferior (Etiqueta Roku sutil) -->
+    <div class="pt-1">
+      <div class="w-10 h-1 rounded-full bg-zinc-800"></div>
+    </div>
 
-}
+  </main>
 
-</script>
+  <!-- Rodapé com Dica Rápida -->
+  <footer class="text-center text-[11px] text-zinc-500 max-w-xs">
+    <p>Certifique-se de que o celular e a Roku estão na mesma rede Wi-Fi.</p>
+  </footer>
 
+  <script>
+    // Referências dos elementos da interface
+    const ipInput = document.getElementById('ipInput');
+    const statusMessage = document.getElementById('statusMessage');
+    const signalLed = document.getElementById('signalLed');
+    let statusTimeout = null;
+
+    // Nomes amigáveis para exibição no status
+    const nomesComandos = {
+      'Power': 'Desligar / Ligar',
+      'Home': 'Página Inicial',
+      'Up': 'Cima',
+      'Down': 'Baixo',
+      'Left': 'Esquerda',
+      'Right': 'Direita',
+      'Select': 'Selecionar (OK)',
+      'VolumeUp': 'Aumentar Volume',
+      'VolumeDown': 'Diminuir Volume',
+      'VolumeMute': 'Mudo'
+    };
+
+    // Carregar IP salvo anteriormente ao abrir a página
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedIp = localStorage.getItem('roku_ip_address');
+        if (savedIp) {
+          ipInput.value = savedIp;
+          atualizarStatus('IP carregado automaticamente', 'text-zinc-400');
+        }
+      } catch (e) {
+        console.warn('Não foi possível acessar o armazenamento local:', e);
+      }
+    });
+
+    // Salvar IP automaticamente enquanto o usuário digita
+    ipInput.addEventListener('input', (e) => {
+      const valor = e.target.value.trim();
+      try {
+        localStorage.setItem('roku_ip_address', valor);
+      } catch (err) {
+        console.warn('Erro ao salvar IP:', err);
+      }
+    });
+
+    /**
+     * Atualiza a mensagem discreta de status abaixo do campo de IP
+     */
+    function atualizarStatus(texto, corClasse = 'text-zinc-400') {
+      clearTimeout(statusTimeout);
+      statusMessage.className = `h-5 flex items-center justify-center text-xs font-medium transition-opacity duration-200 ${corClasse}`;
+      statusMessage.textContent = texto;
+
+      statusTimeout = setTimeout(() => {
+        statusMessage.className = 'h-5 flex items-center justify-center text-xs font-medium text-zinc-500 transition-opacity duration-200';
+        statusMessage.textContent = ipInput.value.trim() ? `Conectado a ${ipInput.value.trim()}` : 'Aguardando IP da Roku';
+      }, 2200);
+    }
+
+    /**
+     * Aciona feedback visual no LED e vibração tátil no celular
+     */
+    function acionarFeedbackTatil() {
+      // Vibração curta (15ms) em dispositivos móveis compatíveis
+      if (navigator.vibrate) {
+        navigator.vibrate(15);
+      }
+
+      // Pisca o LED roxo no topo do controle
+      signalLed.classList.remove('led-active');
+      void signalLed.offsetWidth; // Força reinício da animação CSS
+      signalLed.classList.add('led-active');
+    }
+
+    /**
+     * Envia o comando ECP via POST para a TV/Dispositivo Roku
+     */
+    async function enviarComando(comando, elementoBotao = null) {
+      const ip = ipInput.value.trim();
+
+      // Animação visual caso acionado via teclado
+      if (elementoBotao) {
+        elementoBotao.classList.add('pressed');
+        setTimeout(() => elementoBotao.classList.remove('pressed'), 120);
+      }
+
+      // Validação sem usar alert()
+      if (!ip) {
+        ipInput.focus();
+        ipInput.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/30');
+        setTimeout(() => {
+          ipInput.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/30');
+        }, 1200);
+        atualizarStatus('Digite o IP da Roku acima primeiro!', 'text-rose-400');
+        if (navigator.vibrate) navigator.vibrate([30, 50, 30]);
+        return;
+      }
+
+      acionarFeedbackTatil();
+      const nomeAmigavel = nomesComandos[comando] || comando;
+      atualizarStatus(`Enviando: ${nomeAmigavel}...`, 'text-purple-400');
+
+      try {
+        // A API ECP da Roku exige requisição POST na porta 8060.
+        // O modo 'no-cors' permite o envio direto do navegador sem bloqueio de cabeçalho CORS.
+        await fetch(`http://${ip}:8060/keypress/${comando}`, {
+          method: 'POST',
+          mode: 'no-cors'
+        });
+      } catch (erro) {
+        console.error('Erro ao enviar comando para Roku:', erro);
+        atualizarStatus('Falha ao comunicar com o IP informado', 'text-rose-400');
+      }
+    }
+
+    // Suporte opcional para usar as setas do teclado caso abra no computador
+    document.addEventListener('keydown', (e) => {
+      // Ignora atalhos enquanto o usuário estiver digitando o IP
+      if (document.activeElement === ipInput) return;
+
+      const mapaTeclas = {
+        'ArrowUp': 'Up',
+        'ArrowDown': 'Down',
+        'ArrowLeft': 'Left',
+        'ArrowRight': 'Right',
+        'Enter': 'Select',
+        'Home': 'Home',
+        '+': 'VolumeUp',
+        '=': 'VolumeUp',
+        '-': 'VolumeDown',
+        'm': 'VolumeMute',
+        'M': 'VolumeMute'
+      };
+
+      const comando = mapaTeclas[e.key];
+      if (comando) {
+        e.preventDefault();
+        const btn = document.querySelector(`[data-cmd="${comando}"]`);
+        enviarComando(comando, btn);
+      }
+    });
+  </script>
 </body>
 </html>
+```
