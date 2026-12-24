@@ -1,7 +1,9 @@
 ```html
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
+<head> 
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#000000">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Controle Remoto Roku</title>
@@ -431,6 +433,14 @@
       }
     });
   </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => console.log('App pronto para instalar!'))
+      .catch((err) => console.log('Erro no registro:', err));
+  }
+</script>
+
 </body>
 </html>
 ```
